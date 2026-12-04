@@ -1,0 +1,77 @@
+/* ===== 回声地牢 Echo Dungeon — v0.9 ===== */
+:root{
+  --bg:#0b0b14; --panel:#12121f; --line:#2a2a44; --txt:#cfd2e8; --dim:#8a8ea6;
+  --gold:#ffd75e; --echo:#7f8cff; --danger:#f46767; --ok:#7ee0a0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:"Microsoft YaHei",Consolas,monospace;height:100%;overflow:hidden;user-select:none}
+#cv{position:fixed;inset:0;display:block;background:#05050c}
+
+/* ---------- 全屏界面层 ---------- */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;background:rgba(5,5,12,.92);z-index:20;padding:20px}
+.screen.hidden{display:none}
+.title{font-size:44px;font-weight:800;letter-spacing:6px;color:#fff;
+  text-shadow:0 0 24px var(--echo),0 0 60px #4a54c8}
+.subtitle{margin:10px 0 30px;color:var(--dim);font-size:15px;letter-spacing:2px;text-align:center;line-height:1.8}
+.btn{margin:6px;padding:12px 34px;font-size:17px;font-family:inherit;cursor:pointer;
+  background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;
+  letter-spacing:3px;transition:.15s}
+.btn:hover{border-color:var(--echo);color:#fff;box-shadow:0 0 16px #4a54c855;transform:translateY(-1px)}
+.btn.primary{border-color:var(--echo);background:#1a1a30}
+.btn.small{padding:8px 18px;font-size:14px;margin:4px}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* 关卡选择 */
+.levelgrid{display:grid;grid-template-columns:repeat(4,110px);gap:12px;margin:20px 0}
+.lvbtn{padding:18px 0;text-align:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;cursor:pointer;transition:.15s}
+.lvbtn .n{font-size:26px;font-weight:700;color:#fff}
+.lvbtn .tag{font-size:11px;color:var(--dim);margin-top:4px}
+.lvbtn:hover:not(.locked){border-color:var(--gold);box-shadow:0 0 14px #ffd75e33}
+.lvbtn.locked{opacity:.35;cursor:not-allowed}
+.lvbtn.cleared .tag{color:var(--ok)}
+
+/* ---------- 游戏内 HUD ---------- */
+#hud{position:fixed;left:0;right:0;top:0;display:flex;justify-content:center;gap:26px;
+  padding:8px;background:rgba(5,5,12,.55);z-index:10;font-size:14px;backdrop-filter:blur(2px)}
+#hud b{color:var(--gold)}
+#msg{position:fixed;left:0;right:0;bottom:74px;text-align:center;font-size:13px;
+  color:var(--dim);z-index:10;pointer-events:none;text-shadow:0 1px 4px #000}
+
+/* 技能栏 */
+#skillbar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;
+  padding:8px;background:rgba(5,5,12,.6);z-index:10}
+.skill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);
+  border-radius:8px;padding:6px 12px;font-size:13px}
+.skill .ico{font-size:18px}
+.skill .chg{color:var(--echo);font-weight:700}
+.skill.hintkey{border-color:#3a3a5c;color:var(--dim)}
+
+/* ---------- 层间过场 & 强化选择 ---------- */
+#transition{z-index:30}
+#transition .bigfloor{font-size:34px;font-weight:800;letter-spacing:8px;color:#fff;
+  text-shadow:0 0 20px var(--echo)}
+#transition .hint{margin:14px 0 24px;color:var(--dim);font-size:14px}
+.upgrid{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:760px}
+.upcard{width:220px;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:16px;cursor:pointer;transition:.15s;text-align:left}
+.upcard:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 24px #000a}
+.upcard .ico{font-size:30px}
+.upcard .nm{font-size:16px;color:#fff;margin:8px 0 6px;font-weight:700}
+.upcard .ds{font-size:12.5px;color:var(--dim);line-height:1.7}
+.upcard .k{display:inline-block;margin-top:10px;padding:2px 10px;border:1px solid var(--line);
+  border-radius:6px;font-size:12px;color:var(--gold)}
+
+/* 死亡提示 */
+#deathScreen .cause{color:var(--danger);font-size:20px;margin:16px 0 6px}
+#deathScreen .tip{color:var(--dim);font-size:13px;margin-bottom:22px}
+
+/* 通关结算 */
+#winScreen .stats{color:var(--gold);font-size:16px;margin:14px 0 24px;letter-spacing:1px}
+
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:40;
+  background:#1a1a30ee;border:1px solid var(--echo);border-radius:8px;padding:10px 22px;
+  font-size:15px;color:#fff;animation:toastin .2s ease-out}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}

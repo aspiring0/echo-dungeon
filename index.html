@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="description" content="Echo Dungeon — 回声地牢：回合制解谜 Roguelike。你走的每一步，8 回合后都会被你自己的回声重走。躲开它、利用它，或者被它杀死。">
+<title>回声地牢 Echo Dungeon</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+
+<!-- 游戏内 HUD -->
+<div id="hud" class="hidden">宝石 <b id="hGems">0</b>/3 · 层 <b id="hFloor">1</b>/8 · 回声延迟 <b id="hEcho">8</b> 回合</div>
+<div id="msg"></div>
+<div id="skillbar" class="hidden"></div>
+
+<!-- 主菜单 -->
+<div id="menuScreen" class="screen">
+  <div class="title">回声地牢</div>
+  <div class="subtitle">你走过的每一步，都会在 8 回合后被"过去的你"重走。<br>
+  躲开它 · 利用它压机关 · 用死亡为下一世排雷</div>
+  <button class="btn primary" id="btnStart">关卡选择</button>
+  <button class="btn" id="btnResume">继续本局</button>
+  <button class="btn" id="btnHelp">玩法说明</button>
+  <div id="helpBox" class="hidden subtitle" style="max-width:560px;text-align:left">
+    · <b style="color:#7f8cff">回声</b>：紫色残影，8 回合后重走你的每一步，撞上即死<br>
+    · <b style="color:#ffd75e">宝石 3 颗</b>收集后传送门开启<br>
+    · <b style="color:#454a6a">压力板</b>被你/回声/敌人压住时，斑纹<b style="color:#7ef">闸门</b>打开<br>
+    · 尖刺踩到即死；但<b style="color:#8899bb">死亡回声</b>重走时会把尖刺踩掉<br>
+    · <b>空格</b>=原地等待 · <b>U</b>=撤销 · <b>R</b>=重开本层 · <b>ESC</b>=回菜单<br>
+    · 层间三选一强化：长影(延迟+1) / 双魂(第二回声) / 幽灵步(穿身)
+  </div>
+</div>
+
+<!-- 关卡选择 -->
+<div id="levelScreen" class="screen hidden">
+  <div class="title" style="font-size:30px">选择起始层</div>
+  <div class="subtitle">从任意已解锁层开始，连续打到第 8 层通关</div>
+  <div class="levelgrid" id="levelGrid"></div>
+  <button class="btn" id="btnToMenu1">返回主菜单</button>
+</div>
+
+<!-- 层间过场 + 强化选择 -->
+<div id="transition" class="screen hidden">
+  <div class="bigfloor" id="transFloor">第 1 层</div>
+  <div class="hint" id="transHint"></div>
+  <div class="upgrid" id="upChoices"></div>
+</div>
+
+<!-- 死亡 -->
+<div id="deathScreen" class="screen hidden">
+  <div class="title" style="font-size:32px;color:#f46">你消散了</div>
+  <div class="cause" id="deathCause"></div>
+  <div class="tip">重开同一层时，上一世的走位会成为循环回声——它能替你踩掉尖刺、压住机关</div>
+  <button class="btn primary" id="btnRetry">R · 重开本层（保留死亡回声）</button>
+  <button class="btn" id="btnRestartRun">返回关卡选择</button>
+</div>
+
+<!-- 通关 -->
+<div id="winScreen" class="screen hidden">
+  <div class="title" style="font-size:36px">🏆 通关！</div>
+  <div class="stats" id="winStats"></div>
+  <button class="btn primary" id="btnWinAgain">再来一局（第 1 层）</button>
+  <button class="btn" id="btnWinMenu">关卡选择</button>
+</div>
+
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+node_modules/
+.opengame/
+*.log
+__pycache__/

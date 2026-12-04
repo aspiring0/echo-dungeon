@@ -1,0 +1,11 @@
+{
+  "title": "Echo Dungeon 回声地牢",
+  "description": "回合制解谜 Roguelike：你走过的每一步，都会在若干回合后被你自己的回声重走。躲开它、引导它压住机关、或用死亡为下一世排雷。收集宝石、开启闸门、抵达传送门，穿过 8 层逃离地牢。",
+  "genre": "rpg",
+  "kind": "game",
+  "build": {
+    "output": "."
+  },
+  "controls": ["keyboard", "mouse"],
+  "players": "single"
+}
