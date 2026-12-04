@@ -80,13 +80,23 @@ G.drawFrame=function(){
     });
     ctx.globalAlpha=1;
   }
-  // 回声
-  for(const e of G.echoPositions()){
+  // 回声（双魂的第二回声为金色，浅色+虚线轮廓区分）
+  const echoList=G.echoPositions();
+  const isSecondEcho=G.dualEcho&&echoList.length>1;
+  for(let ei=0;ei<echoList.length;ei++){
+    const e=echoList[ei];
+    const second=isSecondEcho&&ei===echoList.length-1;
     const cx=e.x*TS+TS/2,cy=e.y*TS+TS/2;
     ctx.globalAlpha=0.55+Math.sin(t*0.12)*0.15;
-    ctx.fillStyle='#7f8cff';
+    ctx.fillStyle=second?'#ffd75e':'#7f8cff';
     ctx.beginPath();ctx.arc(cx,cy-4,12,0,7);ctx.fill();
     ctx.fillRect(cx-12,cy-2,24,14);
+    if(second){ // M2: 金回虚线轮廓
+      ctx.globalAlpha=0.8;ctx.strokeStyle='#ffd75e';ctx.lineWidth=1.5;
+      ctx.setLineDash([4,3]);
+      ctx.strokeRect(cx-14,cy-8,28,22);
+      ctx.setLineDash([]);
+    }
     ctx.globalAlpha=1;
   }
   // 敌人

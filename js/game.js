@@ -229,7 +229,8 @@ G.wait=function(){
 G.ghostStep=function(){
   if(G.ghostCharges>0&&!G.state.dead){
     G.ghostCharges--;G.ghostNext=true;
-    G.emit('msg','幽灵步已装填：下一次可无视回声/敌人穿过。');
+    G.emit('msg','幽灵步已装填：剩余 '+G.ghostCharges+' 次。下一步可无视回声/敌人/尖刺穿过。');
+    G.emit('skillbar');
   }
 };
 G.nextFloor=function(){

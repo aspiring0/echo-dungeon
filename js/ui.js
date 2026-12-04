@@ -106,8 +106,9 @@ function enterFloor(){
 function updateSkillbar(){
   const bar=$('skillbar');bar.innerHTML='';
   const items=[];
-  items.push({ico:'👣',nm:'回声延迟',val:G.ECHO_DELAY+' 回合'});
-  if(G.dualEcho)items.push({ico:'👥',nm:'双魂',val:'第二回声'});
+  // M2: 长影显示实时延迟数让玩家感知成长
+  items.push({ico:'👣',nm:'回声延迟',val:G.ECHO_DELAY+' 回合',live:true});
+  if(G.dualEcho)items.push({ico:'👥',nm:'双魂·金回声',val:'第二回声',live:true});
   if(G.ghostCharges>0)items.push({ico:'👻',nm:'幽灵步',val:'×'+G.ghostCharges+'（G）',cls:'chg'});
   items.push({ico:'↩',nm:'撤销',val:'U',cls:'hintkey'});
   items.push({ico:'🔄',nm:'重开本层',val:'R',cls:'hintkey'});
@@ -162,6 +163,10 @@ G.onEvent=(ev,data)=>{
   if(ev==='undo'){ // P0-4: undo must refresh HUD + skillbar
     updateSkillbar();
     G.toast('已撤销一步');
+    return;
+  }
+  if(ev==='skillbar'){ // M2: ghost step charge change refreshes skillbar
+    updateSkillbar();
     return;
   }
   if(ev==='beep'){
