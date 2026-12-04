@@ -74,9 +74,11 @@ function gateOpen(){
 }
 G.gateOpen=gateOpen;
 G.blocked=function(x,y){
-  const t=G.state.grid[y][x];
+  const s=G.state;
+  const t=s.grid[y][x];
   if(t===1)return true;
   if(t===2&&!gateOpen())return true;
+  if(s.enemies.some(en=>en.x===x&&en.y===y))return true; // P1-5: enemies are solid
   return false;
 };
 G.echoConsumeSpikes=function(){
@@ -127,6 +129,7 @@ G.startLevel=function(n){
 G.restartFloor=function(){
   const de=G.state.deathEchoes,n=G.state.floorN;
   G.paused=false;
+  G.undoStack=[]; // P0-2: stale snapshots must not leak across floor restarts
   newFloor(n);
   G.state.deathEchoes=de;
   G.emit('floorRestart',n);
@@ -135,7 +138,10 @@ G.undoStack=[];
 function snapshot(){
   const s=G.state;
   G.undoStack.push(JSON.stringify({player:s.player,gems:s.gems,gemCount:s.gemCount,spikes:s.spikes,
-    enemies:s.enemies,history:s.history,turn:s.turn,dead:s.dead,won:s.won,deathEchoes:s.deathEchoes}));
+    enemies:s.enemies,history:s.history,turn:s.turn,dead:s.dead,won:s.won,deathEchoes:s.deathEchoes,
+    // P0-1/P0-3: skill state and global counters must roll back together
+    ghostCharges:G.ghostCharges,ghostNext:G.ghostNext,dualEcho:G.dualEcho,
+    echoDelay:G.ECHO_DELAY,runTurns:G.runStats.turns,runDeaths:G.runStats.deaths}));
   if(G.undoStack.length>80)G.undoStack.shift();
 }
 G.undo=function(){
@@ -143,6 +149,9 @@ G.undo=function(){
   const s=G.state;
   const d=JSON.parse(G.undoStack.pop());
   Object.assign(s,d);s.particles=[];
+  // restore skill state and counters that live outside G.state
+  G.ghostCharges=d.ghostCharges;G.ghostNext=d.ghostNext;G.dualEcho=d.dualEcho;
+  G.ECHO_DELAY=d.echoDelay;G.runStats.turns=d.runTurns;G.runStats.deaths=d.runDeaths;
   G.emit('undo');
   return true;
 };
@@ -161,9 +170,9 @@ G.tutorial=null;
 G.move=function(dx,dy){
   const s=G.state;
   if(s.dead||s.won||G.paused)return;
-  snapshot();
   const nx=s.player.x+dx,ny=s.player.y+dy;
-  if(G.blocked(nx,ny)){burst(nx,ny,'#556',4);G.emit('bump');return;}
+  if(G.blocked(nx,ny)){burst(nx,ny,'#556',4);G.emit('bump');return;} // P1-7: bump no longer snapshots
+  snapshot();
   s.history.push([s.player.x,s.player.y]);
   s.player.x=nx;s.player.y=ny;s.turn++;
   G.runStats.turns++;
@@ -230,6 +239,7 @@ G.nextFloor=function(){
     G.emit('gameWin',G.gameOverMsg);
     return null;
   }
+  G.undoStack=[]; // P0-2: fresh floor, fresh undo history
   newFloor(n);
   G.emit('needUpgrade',n);
   return n;

@@ -119,6 +119,53 @@ const tests = `
   ok(saw,'宝石拾取事件已发出');
   window.G.onEvent=prev;
 
+  // 测试9（P0-1）：undo 回退全局回合数
+  window.G.startLevel(1);sandbox();
+  const t0=window.G.runStats.turns;
+  window.G.move(1,0);
+  window.G.undo();
+  ok(window.G.runStats.turns===t0,'P0-1: undo 回退 runStats.turns');
+
+  // 测试10（P0-3）：undo 回退技能态
+  window.G.startLevel(1);sandbox();
+  window.G.applyUpgrade({id:1});
+  const dBefore=window.G.ECHO_DELAY;
+  window.G.move(1,0);
+  window.G.applyUpgrade({id:3}); // ghost step charge 3
+  window.G.move(1,0);
+  window.G.undo();
+  window.G.undo();
+  ok(window.G.ECHO_DELAY===dBefore,'P0-3: undo 回退 ECHO_DELAY');
+  ok(window.G.ghostCharges===0,'P0-3: undo 回退 ghostCharges');
+
+  // 测试11（P0-2）：restartFloor/nextFloor 清空 undoStack
+  window.G.startLevel(1);sandbox();
+  window.G.move(1,0);
+  const stkLen=window.G.undoStack.length;
+  window.G.restartFloor();
+  ok(window.G.undoStack.length===0,'P0-2: restartFloor 清空 undoStack（此前长度 '+stkLen+'）');
+  sandbox();
+  window.G.move(1,0);
+  window.G.state.won=true;
+  window.G.nextFloor();
+  ok(window.G.undoStack.length===0,'P0-2: nextFloor 清空 undoStack');
+
+  // 测试12（P1-5）：敌人占位阻挡玩家移动
+  window.G.startLevel(1);sandbox();
+  window.G.state.player.x=1;window.G.state.player.y=1;
+  window.G.state.enemies=[{x:2,y:1,dx:1,dy:0}];
+  const px=window.G.state.player.x;
+  window.G.move(1,0);
+  ok(window.G.state.player.x===px,'P1-5: 玩家不能穿敌移动（停在 '+px+'）');
+
+  // 测试13（P1-7）：bump 不消耗撤销栈
+  window.G.startLevel(1);sandbox();
+  window.G.state.player.x=1;window.G.state.player.y=1;
+  window.G.state.grid[1][2]=1; // wall to the right
+  const st=window.G.undoStack.length;
+  window.G.move(1,0); // bump
+  ok(window.G.undoStack.length===st,'P1-7: 撞墙不消耗撤销栈');
+
   console.log('结果: '+pass+' pass, '+fail+' fail');
   globalThis.__testFail=fail;
 })();`;

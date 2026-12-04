@@ -10,7 +10,15 @@ G.toast=txt=>{
 
 // --- 进度存档 ---
 const SAVE='echoDungeonProgress';
-function loadProgress(){try{return JSON.parse(localStorage.getItem(SAVE))||{unlocked:1,cleared:[]};}catch(e){return{unlocked:1,cleared:[]};}}
+function loadProgress(){
+  try{
+    const p=JSON.parse(localStorage.getItem(SAVE))||{unlocked:1,cleared:[]};
+    // P1-6: clamp on read so a corrupted {unlocked:99} save can't unlock everything
+    p.unlocked=Math.max(1,Math.min(8,p.unlocked||1));
+    if(!Array.isArray(p.cleared))p.cleared=[];
+    return p;
+  }catch(e){return{unlocked:1,cleared:[]};}
+}
 function saveProgress(p){try{localStorage.setItem(SAVE,JSON.stringify(p));}catch(e){}}
 let progress=loadProgress();
 
@@ -149,6 +157,11 @@ G.onEvent=(ev,data)=>{
   }
   if(ev==='floorRestart'||ev==='newFloor'){
     updateSkillbar();
+    return;
+  }
+  if(ev==='undo'){ // P0-4: undo must refresh HUD + skillbar
+    updateSkillbar();
+    G.toast('已撤销一步');
     return;
   }
   if(ev==='beep'){
